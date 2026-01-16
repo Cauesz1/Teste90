@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Administrativo | AW10</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --gold: #b89548; --dark: #1a1a1a; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { 
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1920');
+            background-size: cover; background-position: center;
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 40px; border-radius: 20px; width: 90%; max-width: 400px;
+            text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            border: 1px solid var(--gold);
+        }
+        .login-card h2 { color: var(--dark); margin-bottom: 10px; font-size: 1.4rem; letter-spacing: 2px; }
+        .input-group { margin-bottom: 20px; position: relative; text-align: left; }
+        .input-group i { position: absolute; left: 15px; top: 15px; color: var(--gold); }
+        input {
+            width: 100%; padding: 15px 15px 15px 45px;
+            border: 1px solid #ddd; border-radius: 10px; outline: none; font-size: 1rem;
+        }
+        .btn-login {
+            background: var(--dark); color: white; border: none; padding: 15px;
+            width: 100%; border-radius: 10px; font-weight: 700; cursor: pointer;
+            text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;
+        }
+        .btn-login:hover { background: var(--gold); }
+        #msg { color: #ef4444; font-size: 0.8rem; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <img src="https://aw10multimarcas.com.br/wp-content/uploads/2023/10/logo-aw10.png" style="height: 50px; margin-bottom: 20px;">
+        <h2>ACESSO RESTRITO</h2>
+        <div class="input-group" style="margin-top:20px">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="pass" placeholder="Chave de Acesso">
+        </div>
+        <button class="btn-login" onclick="check()">Entrar no Painel</button>
+        <p id="msg">Chave incorreta. Tente novamente.</p>
+    </div>
+    <script>
+        function check() {
+            if(document.getElementById('pass').value === 'aw10admin') {
+                sessionStorage.setItem('aw10_auth', 'true');
+                window.location.href = 'admin.html';
+            } else { document.getElementById('msg').style.display = 'block'; }
+        }
+    </script>
+</body>
+</html>
