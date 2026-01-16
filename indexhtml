@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo | AW10 Multimarcas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #b89548; --dark: #1a1a1a; --bg: #f8f9fa; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--bg); color: var(--dark); padding-bottom: 50px; }
+        nav { background: var(--dark); padding: 20px; color: var(--white); display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .logo-admin { font-weight: 700; letter-spacing: 2px; color: var(--gold); }
+        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
+        .admin-card { background: var(--white); border-radius: 15px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; }
+        input[type="text"], input[type="file"] { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+        .btn-primary { background: var(--dark); color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+        .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .stock-item { background: var(--white); border-radius: 12px; border: 1px solid #eee; display: flex; align-items: center; padding: 10px; }
+        .stock-item img { width: 70px; height: 50px; object-fit: cover; border-radius: 5px; }
+        .btn-delete { background: #fee2e2; color: #ef4444; border: none; padding: 8px; border-radius: 5px; cursor: pointer; margin-left: auto; }
+    </style>
+</head>
+<body>
+    <script>
+        // TRAVA DE SEGURANÇA
+        if (sessionStorage.getItem('aw10_auth') !== 'true') { window.location.href = 'login.html'; }
+    </script>
+
+    <nav>
+        <div class="logo-admin">AW10 <span style="font-weight:300; color:white">ADMIN</span></div>
+        <button onclick="sessionStorage.clear(); location.reload();" style="background:none; border:1px solid #444; color:white; padding:5px 10px; border-radius:5px; cursor:pointer">Sair</button>
+    </nav>
+
+    <div class="container">
+        <div class="admin-card">
+            <h2><i class="fas fa-plus-circle"></i> Novo Veículo</h2>
+            <div class="form-group"><label>Foto</label><input type="file" id="car-img" accept="image/*"></div>
+            <div class="form-group"><label>Modelo</label><input type="text" id="car-name"></div>
+            <div class="form-group"><label>Preço</label><input type="text" id="car-price"></div>
+            <button class="btn-primary" onclick="addCar()">Publicar</button>
+        </div>
+
+        <h3 style="margin-bottom: 15px;">Estoque Ativo</h3>
+        <div id="stock-list" class="stock-grid"></div>
+    </div>
+
+    <script>
+        function compressImage(file, width, height) {
+            return new Promise((res) => {
+                const r = new FileReader(); r.readAsDataURL(file);
+                r.onload = (e) => {
+                    const i = new Image(); i.src = e.target.result;
+                    i.onload = () => {
+                        const c = document.createElement('canvas');
+                        c.width = width; c.height = height;
+                        c.getContext('2d').drawImage(i, 0, 0, width, height);
+                        res(c.toDataURL('image/jpeg', 0.7));
+                    };
+                };
+            });
+        }
+
+        async function addCar() {
+            const f = document.getElementById('car-img').files[0];
+            const n = document.getElementById('car-name').value;
+            const p = document.getElementById('car-price').value;
+            if(!f || !n || !p) return alert("Preencha tudo!");
+            const b64 = await compressImage(f, 800, 600);
+            let cars = JSON.parse(localStorage.getItem('aw10_cars')) || [];
+            cars.push({ id: Date.now(), name: n, price: p, img: b64 });
+            localStorage.setItem('aw10_cars', JSON.stringify(cars));
+            location.reload();
+        }
+
+        function deleteCar(id) {
+            let cars = JSON.parse(localStorage.getItem('aw10_cars')).filter(c => c.id !== id);
+            localStorage.setItem('aw10_cars', JSON.stringify(cars));
+            render();
+        }
+
+        function render() {
+            const cars = JSON.parse(localStorage.getItem('aw10_cars')) || [];
+            document.getElementById('stock-list').innerHTML = cars.map(c => `
+                <div class="stock-item">
+                    <img src="${c.img}"><div style="margin-left:10px"><b>${c.name}</b><br><small>${c.price}</small></div>
+                    <button class="btn-delete" onclick="deleteCar(${c.id})"><i class="fas fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+        render();
+    </script>
+</body>
+</html>
+
